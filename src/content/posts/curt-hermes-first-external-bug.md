@@ -7,7 +7,7 @@ mode: "hobart"
 series: []
 kind: "tooling"
 project: "dot-curt"
-draft: true
+draft: false
 ---
 
 On 2026-11-01 I published the .curt converter suite: npm packages, public repos, a format spec with a conformance artifact. Five days later, on 2026-11-06, someone who isn't me filed the first external issue against one of them.

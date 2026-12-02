@@ -7,7 +7,7 @@ mode: "hobart"
 series: []
 kind: "decision"
 project: "curtis-ai-chat"
-draft: true
+draft: false
 ---
 
 On 2026-10-26 I opened a PR to list curtis-acp, an Agent Client Protocol adapter, in the ACP Registry — the directory clients consult to discover agents. Ten days passed. Zero maintainer engagement. No review, no questions, no close.

@@ -7,7 +7,7 @@ mode: "hobart"
 series: []
 kind: "postmortem"
 project: "dot-curt"
-draft: true
+draft: false
 ---
 
 For four days, every deploy of the .curt docs site failed CI. Sixteen commits stacked up behind the failure. Not one of them reached production. And nothing about the pipeline looked broken, because nothing about the pipeline was broken: a required check was doing exactly what it was built to do, and nobody had wired a sound to it.

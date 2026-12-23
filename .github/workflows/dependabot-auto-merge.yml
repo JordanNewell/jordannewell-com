@@ -29,28 +29,29 @@ jobs:
           repo-token: ${{ secrets.GITHUB_TOKEN }}
           wait-interval: 10
 
-      - name: Approve and merge
+      - name: Defer merge to merge sweep
         if: steps.wait.outputs.exit-code == '0'
         run: |
-          # Only auto-merge patch and minor updates (semver-safe)
+          # Merge is handled out-of-band: github-actions[bot] cannot submit
+          # approving reviews, so `gh pr review --approve` failed here on every
+          # dependabot PR, leaving this job's check red — which downstream
+          # merge tooling reads as CI-red, parking the whole dependabot lane.
+          # This job now waits for CI, classifies the update, and exits green;
+          # the merge decision (and its own semver gating) lives downstream.
           UPDATE_TYPE="${{ steps.metadata.outputs.update-type }}"
           echo "Update type: $UPDATE_TYPE"
+          echo "PR: $PR_URL"
 
           case "$UPDATE_TYPE" in
             version-update:semver-patch|version-update:semver-minor)
-              echo "Safe update — approving and merging"
-              gh pr review --approve "$PR_URL" --body "Auto-approved: $UPDATE_TYPE"
-              gh pr merge --squash --auto "$PR_URL"
+              echo "Safe update — merge sweep merges once all checks are green"
               ;;
             version-update:semver-major)
               echo "Major version bump — requires manual review"
               ;;
             *)
-              echo "Non-semver update (likely actions/gomod) — auto-merging if CI passes"
-              gh pr review --approve "$PR_URL" --body "Auto-approved: CI-only dependency update"
-              gh pr merge --squash --auto "$PR_URL"
+              echo "Non-semver update (likely actions/gomod) — merge sweep merges once all checks are green"
               ;;
           esac
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_URL: ${{ github.event.pull_request.html_url }}
